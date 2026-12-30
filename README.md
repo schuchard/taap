@@ -32,6 +32,9 @@ A lightweight zero dependency Typescript type checking library that coerces unkn
   <a href="https://www.npmjs.com/package/taap" target="_blank">
     <img alt="npm next version" src="https://img.shields.io/npm/v/taap/beta.svg">
   </a>
+  <a href="https://www.npmjs.com/package/taap" target="_blank">
+    <img alt="npm monthly downloads" src="https://img.shields.io/npm/dm/taap?label=downloads%2Fmonth">
+  </a>
 </p>
 
 ## 🛠 Getting Started
