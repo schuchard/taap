@@ -1,5 +1,7 @@
 # taap
 
+[![npm monthly downloads](https://img.shields.io/npm/dm/taap?label=downloads%2Fmonth)](https://www.npmjs.com/package/taap)
+
 taap provides 11 TypeScript type guards and a JavaScript tag reader. It has no runtime
 dependencies. The guards narrow values in TypeScript and leave the values unchanged.
 
