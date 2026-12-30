@@ -1,0 +1,39 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+        typescript: ['5.9.3', '6.0.3', 'locked']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit
+      - if: matrix.typescript != 'locked'
+        run: npm install --no-save --ignore-scripts --no-audit typescript@${{ matrix.typescript }}
+      - run: npm run check
+      - if: matrix.node == 26 && matrix.typescript == 'locked'
+        run: npm audit
+      - if: github.event_name == 'workflow_dispatch' && matrix.node == 26 && matrix.typescript == 'locked'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-candidate
+          path: taap-*.tgz
+          if-no-files-found: error
+          retention-days: 7

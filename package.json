@@ -1,142 +1,56 @@
 {
   "name": "taap",
-  "version": "1.2.0",
-  "description": "A zero dependency Typescript type checking library that coerces unknown values.",
-  "keywords": [
-    "javascript",
-    "typescript",
-    "type",
-    "typeof",
-    "assertion"
-  ],
-  "main": "dist/taap.umd.js",
-  "module": "dist/taap.es5.js",
-  "typings": "dist/types/taap.d.ts",
-  "files": [
-    "dist/**"
-  ],
+  "version": "1.3.0",
+  "description": "Zero-dependency type guards for TypeScript and JavaScript.",
+  "keywords": ["javascript", "typescript", "type", "typeof", "assertion"],
+  "main": "./dist/taap.umd.js",
+  "module": "./dist/taap.es5.js",
+  "types": "./dist/types/taap.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/types/index.d.mts",
+        "default": "./dist/taap.mjs"
+      },
+      "require": {
+        "types": "./dist/types/taap.d.ts",
+        "default": "./dist/taap.umd.js"
+      },
+      "default": "./dist/taap.umd.js"
+    },
+    "./README.md": "./README.md",
+    "./LICENSE": "./LICENSE",
+    "./CHANGELOG.md": "./CHANGELOG.md",
+    "./package.json": "./package.json",
+    "./dist/lib/taap": "./dist/lib/taap.js",
+    "./dist/taap.umd": "./dist/taap.umd.js",
+    "./dist/taap.es5": "./dist/taap.es5.js",
+    "./dist/*": "./dist/*"
+  },
+  "sideEffects": false,
+  "files": ["dist", "CHANGELOG.md"],
   "author": "kevin schuchard <schuchard.kevin@gmail.com>",
-  "homepage": "https://schuchard.github.io/taap/",
+  "homepage": "https://github.com/schuchard/taap#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/schuchard/taap.git"
+    "url": "git+https://github.com/schuchard/taap.git"
   },
   "license": "MIT",
   "engines": {
     "node": ">=12.0.0"
   },
   "scripts": {
-    "lint": "tslint  --project tsconfig.json -t codeFrame 'src/**/*.ts' 'test/**/*.ts'",
-    "prebuild": "rimraf dist",
-    "build": "tsc --module commonjs && rollup -c rollup.config.ts",
-    "start": "rollup -c rollup.config.ts -w",
-    "test": "jest --coverage",
-    "test:watch": "jest --coverage --watch",
-    "test:prod": "npm run lint && npm run test -- --no-cache",
-    "docs:build": "typedoc --out docs --target es6  --includeVersion --theme minimal --mode file src",
-    "report-coverage": "cat ./coverage/lcov.info | coveralls",
-    "commit": "git-cz",
-    "semantic-release": "semantic-release"
-  },
-  "lint-staged": {
-    "{src,test}/**/*.ts": [
-      "prettier --write",
-      "git add"
-    ]
-  },
-  "config": {
-    "commitizen": {
-      "path": "node_modules/cz-conventional-changelog"
-    }
-  },
-  "jest": {
-    "transform": {
-      ".(ts|tsx)": "ts-jest"
-    },
-    "testEnvironment": "node",
-    "testRegex": "(/__tests__/.*|\\.(test|spec))\\.(ts|tsx|js)$",
-    "moduleFileExtensions": [
-      "ts",
-      "tsx",
-      "js"
-    ],
-    "coveragePathIgnorePatterns": [
-      "/node_modules/",
-      "/test/"
-    ],
-    "coverageThreshold": {
-      "global": {
-        "branches": 90,
-        "functions": 95,
-        "lines": 95,
-        "statements": 95
-      }
-    },
-    "collectCoverageFrom": [
-      "src/*.{js,ts}"
-    ]
-  },
-  "prettier": {
-    "semi": true,
-    "singleQuote": true,
-    "trailingComma": "es5"
-  },
-  "commitlint": {
-    "extends": [
-      "@commitlint/config-conventional"
-    ]
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged",
-      "commit-msg": "commitlint -E HUSKY_GIT_PARAMS"
-    }
+    "lint": "oxlint --deny-warnings src test scripts rollup.config.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc && rollup -c",
+    "pretest": "npm run build",
+    "test": "node --experimental-test-coverage --test-coverage-include=dist/lib/taap.js --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 --test test/taap.test.mjs",
+    "test:package": "node scripts/test-package.mjs",
+    "check": "npm run lint && npm run typecheck && npm test && npm run test:package"
   },
   "devDependencies": {
-    "@commitlint/cli": "^9.0.1",
-    "@commitlint/config-conventional": "^9.0.1",
-    "@semantic-release/changelog": "5.0.1",
-    "@semantic-release/git": "9.0.0",
-    "@types/jest": "^26.0.3",
-    "@types/node": "^14.0.14",
-    "colors": "^1.4.0",
-    "commitizen": "^4.1.2",
-    "coveralls": "^3.1.0",
-    "cross-env": "^7.0.2",
-    "cz-conventional-changelog": "^3.2.0",
-    "husky": "^4.2.5",
-    "jest": "^26.1.0",
-    "jest-config": "^26.1.0",
-    "lint-staged": "^10.2.11",
-    "lodash.camelcase": "^4.3.0",
-    "prettier": "^2.0.5",
-    "prompt": "^1.0.0",
-    "replace-in-file": "^6.1.0",
-    "rimraf": "^3.0.2",
-    "rollup": "^2.18.2",
-    "rollup-plugin-commonjs": "^10.1.0",
-    "rollup-plugin-json": "^4.0.0",
-    "rollup-plugin-node-resolve": "^5.2.0",
-    "rollup-plugin-sourcemaps": "^0.6.2",
-    "rollup-plugin-typescript2": "^0.27.1",
-    "semantic-release": "^17.1.1",
-    "shelljs": "^0.8.4",
-    "travis-deploy-once": "^5.0.11",
-    "ts-jest": "^26.1.1",
-    "ts-node": "^8.10.2",
-    "tslint": "^6.1.2",
-    "tslint-config-prettier": "^1.18.0",
-    "tslint-config-standard": "^9.0.0",
-    "typedoc": "^0.17.8",
-    "typescript": "^3.9.6"
-  },
-  "release": {
-    "plugins": [
-      "@semantic-release/commit-analyzer",
-      "@semantic-release/release-notes-generator",
-      "@semantic-release/changelog",
-      "@semantic-release/npm",
-      "@semantic-release/git"
-    ]
+    "oxlint": "1.100.0",
+    "rollup": "5.2.1",
+    "typescript": "7.1.2"
   }
 }

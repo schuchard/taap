@@ -1,29 +1,22 @@
 ---
 name: Bug report
-about: Create a report to help us improve
-
+about: Report a runtime, import or type-checking problem
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+For security reports, follow [the security policy](https://github.com/schuchard/taap/security/policy).
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+**Versions**
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+- taap
+- Node.js or browser
+- TypeScript and module resolution, if applicable
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+**Minimal example**
 
-**Desktop (please complete the following information):**
- - OS: [e.g. macOS]
- - Node Version [e.g. 22]
- - Angular & Angular/CLI Version
+Include the import or require statement and the input value.
 
-**Additional context**
-Add any other context about the problem here.
+**Expected result**
+
+**Actual result**
+
+Include any error message.
