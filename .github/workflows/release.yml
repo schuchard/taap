@@ -1,30 +1,59 @@
-name: Release
+name: Stage npm release
 on:
-  push:
-    branches:
-      - master
-      - beta
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact stable version in package.json (without v)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release
+  cancel-in-progress: false
+
 jobs:
-  release:
-    name: Release
+  verify:
+    if: github.ref == 'refs/heads/master'
+    uses: ./.github/workflows/ci.yml
+
+  stage:
+    needs: verify
     runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-node@v2-beta
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 12
-      - run: npm ci
-      - run: npm run test:prod
-      - run: npm run build
-      - name: Release
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-candidate
+      - name: Stage the tested tarball for maintainer approval
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npx semantic-release
-      - run: npm run docs:build
-      - uses: peaceiris/actions-gh-pages@v3.6.1
-        if: contains(github.ref, 'master')
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./docs
-          keep_files: true
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Enter a stable version such as 1.3.0."
+            exit 1
+          fi
+          file="./taap-$VERSION.tgz"
+          if [[ ! -f "$file" ]]; then
+            echo "The requested version does not match the tested archive."
+            exit 1
+          fi
+          tar -xOf "$file" package/package.json | node -e '
+            const pkg = JSON.parse(require("node:fs").readFileSync(0));
+            if (pkg.name !== "taap" || pkg.version !== process.env.VERSION) {
+              console.error("The package name or version in the archive is incorrect.");
+              process.exit(1);
+            }
+          '
+          npm stage publish "$file" --ignore-scripts --access public --provenance

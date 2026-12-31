@@ -1,3 +1,14 @@
+# 1.3.0
+
+- Add native ES module imports and matching TypeScript declarations. Keep the
+  existing CommonJS entry, browser global, legacy bundles and all 12 functions.
+- Preserve the 1.2 guard signatures and tag behavior. Document boxed primitives,
+  custom tags, generic assumptions and other limits in the README.
+- Keep zero runtime dependencies. Test Node.js 22, 24 and 26 with TypeScript
+  5.9, 6.0 and 7.1. The consumer installation floor remains Node.js 12.
+- Replace the old build and test tools. Check the installed tarball, enforce
+  coverage and bundle size limits, and require manual npm release approval.
+
 # [1.2.0](https://github.com/schuchard/taap/compare/v1.1.0...v1.2.0) (2020-07-10)
 
 
